@@ -1,0 +1,30 @@
+# ShopLedger
+
+ShopLedger is a single-shop POS, inventory and Khata ledger. Open **Owner desk** from the billing screen for invoice-backed answers, collections, balances and expenses. New orders preserve the billed GST breakdown. Payments can be allocated to individual credit invoices.
+
+## Run
+
+Use Node 24 LTS (including its built-in SQLite module). Run `npm ci`, `npm test`, then `npm start`. Open http://127.0.0.1:3000. In local demo mode a write changes the sample JSON file. To keep the repository data untouched, point `SHOPLEDGER_SQLITE` to a new file in an existing directory before starting. A new database starts empty. Owner desk → **Set up a product or Khata account** lets you start entering your own records.
+
+## Deploy a single shop
+
+The included [Render Blueprint](render.yaml) builds, tests and serves the existing Express application. Connect your GitHub fork to Render, create a Blueprint from `main`, review the paid service and disk, and enter an `OWNER_PASSWORD` of at least 16 characters in the provider's secret settings. Use the HTTPS URL issued by the provider and sign in as `owner`. This is a private single-owner desk. Everyone with this credential can operate the entire shop.
+
+The same app works on another Node 24 host with HTTPS termination and a persistent volume. Set `NODE_ENV=production`, `SHOPLEDGER_SQLITE=/var/data/shopledger.sqlite`, and `OWNER_PASSWORD`. Optional settings are `OWNER_USER`, `PORT`, and a separate `SHOPLEDGER_EXPORT_KEY` for JSON exports. Keep one application instance per shop and use a separate disk and credentials for each deployment. Protect with provider-side request throttling.
+
+Production stores each shop revision in a SQLite transaction, detecting stale writes. The JSON format is preserved inside the database for compatibility with the original modules. For a first-time import, set `SHOPLEDGER_SEED` to an authorized ledger JSON file before the first startup, then remove that setting. Existing SQLite databases keep their data across restarts. Import accepts the ShopLedger format only; reconcile customer balances and historical repayments before live use.
+
+For a logical backup, an authenticated owner can GET `/api/admin/export` with the configured key in the `X-Export-Key` header over HTTPS. Store the response in protected backup storage. Restore into a **new** SQLite file using the seed setting above, compare order and expense counts and balances, and then select the restored file. Keep the previous disk for rollback. Never put backups or credentials in Git.
+
+See [Render Blueprint settings](https://render.com/docs/blueprint-spec) and [persistent disks](https://render.com/docs/disks). The app exposes `/healthz` for liveness. There is no hosting charge or service until you deploy through your own account.
+
+## Reading the ledger
+
+- **Sales** are completed, uncancelled orders by invoice date. **Collections** are recorded cash/UPI sales and Khata repayments by receipt date. A payment mode records what the cashier entered.
+- **Outstanding invoices** show current unpaid amounts on completed credit invoices. Historical Khata invoices without payment allocations are marked unknown. The customer account balance still includes historical and opening amounts.
+- **Expenses** have a category, date, description and amount in paise. Use the register for payments made by the shop. The report sums those entries independently of sales and customer receipts.
+- The local assistant retrieves a supported report from labeled question examples. Financial amounts come from ledger code. Try “sales yesterday”, “collections today”, “invoice #1004”, “who owes me money?” and “expenses this month”. Dates use India time. Historical reports also accept YYYY-MM-DD and “all time”.
+
+## Data and evaluation
+
+The [real transaction benchmark](docs/retail-benchmark.md) documents dataset attribution, filtering, train/validation/test periods and measured errors. Training data is kept separate from operational shop records. Run the application's in-memory ledger and HTTP integration tests with `node --test`.

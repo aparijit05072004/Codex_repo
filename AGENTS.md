@@ -2,7 +2,7 @@
 
 ## Stack
 
-ShopLedger uses Node.js (CommonJS), Express 4 and body-parser. Express serves the HTML, CSS and JavaScript in `public/`. The app stores its records in `data/db.json`.
+ShopLedger uses Node.js 24 (CommonJS), Express 4 and body-parser. Express serves the HTML, CSS and JavaScript in `public/`. Local demos use JSON and production uses Node's built-in SQLite.
 
 ## Module map
 
@@ -10,6 +10,13 @@ ShopLedger uses Node.js (CommonJS), Express 4 and body-parser. Express serves th
 - `routes/orders.js` handles order placement, lookup, filtering and cancellation.
 - `routes/products.js` serves the product catalog with stock and GST details, and lists active coupons.
 - `routes/reports.js` serves dashboard metrics, GST reconciliation, cart price previews and the admin export.
+- `routes/owner.js` handles desk questions, expenses, catalog items and customer registration.
+- `lib/assistant.js` matches owner questions to read-only financial reports.
+- `lib/owner.js` computes reports and validates expense entries.
+- `lib/money.js` parses form amounts into integer paise.
+- `lib/sqlite-store.js` stores shop revisions and checks concurrent writes.
+- `lib/access.js` protects the hosted shop and checks production configuration.
+- `lib/register.js` creates catalog items and Khata accounts.
 - `lib/coupons.js` normalizes coupon codes, checks eligibility and calculates capped discounts.
 - `lib/dates.js` formats local dates, normalizes date filters and derives fiscal years.
 - `lib/inventory.js` looks up products, checks sellable stock, updates inventory and summarizes stock levels.
@@ -24,7 +31,7 @@ ShopLedger uses Node.js (CommonJS), Express 4 and body-parser. Express serves th
 ## Commands
 
 - Start the app from the repo root with `npm start` (runs `node server.js`).
-- Run tests from the repo root with `node --test`. The `npm test` script is a placeholder.
+- Run tests from the repo root with `node --test` or `npm test`.
 
 ## Rules
 
@@ -34,7 +41,6 @@ ShopLedger uses Node.js (CommonJS), Express 4 and body-parser. Express serves th
 4. Add no dependencies.
 5. Make the smallest fix that works.
 
-## Current ticket
+## Owner desk
 
-The printable invoice total and GST breakdown can differ from what the customer was billed at checkout.
-The allowed file is `lib/invoice.js`. Change `lib/tax.js` only if the fix truly requires it.
+Keep factual money answers grounded in shop records. Preserve uncertainty on legacy credit bills with unallocated repayments.

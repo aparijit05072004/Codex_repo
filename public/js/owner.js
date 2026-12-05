@@ -73,3 +73,14 @@ $('expense').onsubmit = async e => {
   } catch (err) { $('saved').textContent = err.message; } finally {button.disabled=false;}
 };
 ask('Sales today');
+for (const type of ['product','customer']) {
+  const form = $(type);
+  form.onsubmit = async e => {
+    e.preventDefault(); const button = form.querySelector('button'), output = form.querySelector('output');
+    button.disabled = true;
+    try {
+      const entry = await post('register/'+type,Object.fromEntries(new FormData(form)));
+      output.textContent = ' Added '+entry.name+' (#'+entry.id+')'; form.reset();
+    } catch (err) { output.textContent = err.message; } finally {button.disabled=false;}
+  };
+}

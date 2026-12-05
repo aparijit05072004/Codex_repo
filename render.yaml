@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: shopledger-owner
+    runtime: node
+    plan: starter
+    branch: main
+    buildCommand: npm ci --ignore-scripts && node --test
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    disk:
+      name: shopledger-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: SHOPLEDGER_SQLITE
+        value: /var/data/shopledger.sqlite
+      - key: OWNER_PASSWORD
+        sync: false

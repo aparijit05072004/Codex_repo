@@ -13,6 +13,9 @@ var customerRoutes = require('./routes/customers');
 var reportRoutes = require('./routes/reports');
 
 var app = express();
+app.disable('x-powered-by');
+app.get('/healthz', function (_req,res) { res.json({ok:true}); });
+app.use(require('./lib/access')(process.env));
 app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -33,7 +36,8 @@ app.get('/orders/:id/invoice', function (req, res) {
 // app.get('/api/orders/:id/pdf', function (req, res) { ... });  // never finished
 
 if (require.main === module) {
-  app.listen(config.port, function () {
+  if (process.env.SHOPLEDGER_SQLITE) store.read();
+  app.listen(config.port, process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1'), function () {
     console.log('ShopLedger listening on http://localhost:' + config.port);
   });
 }
