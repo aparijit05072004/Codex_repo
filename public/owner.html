@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Owner desk · ShopLedger</title>
+  <link rel="stylesheet" href="/css/owner.css">
+</head>
+<body>
+  <header><div class="wrap bar"><strong>ShopLedger</strong><a href="/">Return to billing ↗</a></div></header>
+  <main class="wrap">
+    <h1>Owner desk</h1>
+    <div class="layout">
+      <section class="paper">
+        <h2>Ask your ledger</h2>
+        <form id="ask"><label for="question">What would you like to check?</label>
+          <div class="inline"><input id="question" required maxlength="400" placeholder="How many orders did we complete today?"><button>Ask</button></div>
+        </form>
+        <div class="chips" id="examples">
+          <button>Sales today</button><button>Unpaid invoices</button><button>Collections today</button>
+          <button>Expenses this month</button><button>Who owes me money?</button><button>Sales all time</button>
+        </div>
+        <div id="reply" aria-live="polite"></div>
+      </section>
+      <aside class="paper"><h2>Record an expense</h2>
+        <form id="expense">
+          <label for="amount">Amount (₹)</label><input id="amount" name="amount" type="number" min=".01" step=".01" required>
+          <label for="date">Date</label><input id="date" name="date" type="date" required>
+          <label for="category">Category</label><input id="category" name="category" required maxlength="60" list="categories">
+          <datalist id="categories"><option>Supplies</option><option>Transport</option><option>Rent</option><option>Utilities</option><option>Wages</option></datalist>
+          <label for="description">Description</label><input id="description" name="description" placeholder="e.g. Delivery van fuel" maxlength="180" required>
+          <button>Save expense</button><p id="saved" role="status"></p>
+        </form>
+      </aside>
+    </div>
+  </main>
+  <script src="/js/owner.js"></script>
+</body>
+</html>

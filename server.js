@@ -20,6 +20,7 @@ app.use('/api', productRoutes);
 app.use('/api', orderRoutes);
 app.use('/api', customerRoutes);
 app.use('/api', reportRoutes);
+app.use('/api', require('./routes/owner'));
 
 // Printable HTML invoice view for the accountant
 app.get('/orders/:id/invoice', function (req, res) {
