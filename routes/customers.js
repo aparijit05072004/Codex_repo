@@ -8,6 +8,9 @@ router.get('/customers', function (req, res) {
   var db = store.read();
   res.json({
     customers: ledger.listCustomers(db),
+    openInvoices: db.orders.filter(function (o) {
+      return o.paymentMode === 'khata' && o.status !== 'cancelled' && Number.isSafeInteger(o.paidPaise) && o.paidPaise < Math.round(o.total * 100);
+    }).map(function (o) { return { id: o.id, customerId: o.customerId, due: (Math.round(o.total * 100) - o.paidPaise) / 100 }; }),
     settlements: (db.settlements || []).slice(0, 25)
   });
 });
@@ -22,7 +25,8 @@ router.post('/customers/:id/settle', function (req, res) {
     req.params.id,
     body.amount,
     body.mode || 'upi',
-    body.note || ''
+    body.note || '',
+    body.orderId
   );
 
   if (!result.ok) {

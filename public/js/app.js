@@ -245,6 +245,13 @@ function loadCustomersDropdown() {
 
     posSelect.innerHTML = posOpts;
     settleSelect.innerHTML = settleOpts;
+    settleSelect.onchange = function () {
+      var select = document.getElementById('settle-invoice');
+      select.replaceChildren(new Option('Opening or historical account balance', ''));
+      (data.openInvoices || []).filter(function (o) { return o.customerId == settleSelect.value; })
+        .forEach(function (o) { select.add(new Option('Invoice #' + o.id + ' · ' + fmtMoney(o.due) + ' due', o.id)); });
+    };
+    settleSelect.onchange();
 
     renderKhataTable(data.customers, data.settlements || []);
   });
@@ -351,6 +358,7 @@ function renderKhataTable(customers, settlements) {
 
 window.prefillSettlement = function (customerId) {
   document.getElementById('settle-customer').value = String(customerId);
+  document.getElementById('settle-customer').onchange();
   document.getElementById('settle-amount').focus();
 };
 
@@ -555,6 +563,7 @@ document.getElementById('btn-record-settlement').onclick = function () {
 
   post('/api/customers/' + custId + '/settle', {
     amount: amount,
+    orderId: document.getElementById('settle-invoice').value || null,
     mode: mode,
     note: note
   }, function (status, res) {

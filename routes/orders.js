@@ -5,6 +5,7 @@ var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
 var orders = require('../lib/orders');
 var ledger = require('../lib/ledger');
+var invoice = require('../lib/invoice');
 
 var router = express.Router();
 
@@ -93,6 +94,7 @@ router.post('/orders', function (req, res) {
   inventory.reserve(db.products, items);
 
   var order = orders.add(db, {
+    invoiceFigures: invoice.computeInvoiceFigures({items: items, coupon: rawCoupon}),
     customer: customerName,
     customerId: customerId,
     paymentMode: paymentMode,
