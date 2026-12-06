@@ -58,6 +58,9 @@ async function check(base, screenshotDir) {
     await send('Emulation.setDeviceMetricsOverride',{width:1360,height:900,deviceScaleFactor:1,mobile:false});
     await send('Page.navigate',{url:base});
     await wait("document.querySelector('#kpi-orders')?.textContent === '3 Orders'");
+    await js("document.querySelector('[data-cat=\"Dairy & Ghee\"]').click()");
+    await wait("document.querySelectorAll('#products tbody tr').length === 1 && document.querySelector('#products tbody').textContent.includes('GHEE-250')");
+    await js("document.querySelector('[data-cat=\"all\"]').click()");
     await js("document.querySelector('[data-step=\"1\"][data-product=\"1\"]').click()");
     await wait("document.querySelector('#qty-1')?.value === '1'");
     await capture('shopledger-billing');

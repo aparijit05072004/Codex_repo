@@ -11,6 +11,7 @@ test('Pages bills and assistant run against the same fictional ledger without an
   const db = desk.sample();
   const request = (method, path, body) => desk.dispatch(db, method, new URL(path, 'https://sample.invalid'), body);
   const ask = question => request('POST','/owner/ask',{question}).body;
+  assert.equal(request('GET','/products?category=Staples%20%26%20Grains').body[0]?.sku,'RICE-5KG');
   assert.equal(ask('Sales today').summary.orders, 2);
   assert.equal(ask('Unpaid invoices').summary.knownDue, 650);
   assert.equal(ask('Collections today').summary.received, 1205);

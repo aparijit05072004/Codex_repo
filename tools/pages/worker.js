@@ -25,6 +25,8 @@ async function respond(request, relative, invoiceId) {
       read.onsuccess = () => {
         try {
           const db = read.result || pagesDesk.sample();
+          const updateCatalog = !db.sampleCatalogVersion;
+          if (updateCatalog) pagesDesk.setSampleCategories(db);
           if (invoiceId) {
             const html = pagesDesk.invoice(db,invoiceId);
             response = new Response(html || 'Sample invoice not found',{status:html ? 200 : 404,headers:{'Content-Type':'text/html; charset=utf-8'}});
@@ -33,7 +35,7 @@ async function respond(request, relative, invoiceId) {
             const result = pagesDesk.dispatch(db,request.method,url,body);
             response = Response.json(result.body ?? {},{status:result.status});
           }
-          if (response.ok && (!read.result || (request.method === 'POST' && !relative.startsWith('api/owner/ask')))) {
+          if (response.ok && (!read.result || updateCatalog || (request.method === 'POST' && !relative.startsWith('api/owner/ask')))) {
             store.put(db,'ledger');
           }
         } catch (err) { tx.abort(); reject(err); }

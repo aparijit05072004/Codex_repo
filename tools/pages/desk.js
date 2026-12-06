@@ -9,6 +9,18 @@ require('../../routes/owner');
 require('../../routes/products');
 require('../../routes/reports');
 
+const catalog = [
+  {name:'Sona Masoori Rice',sku:'RICE-5KG',hsn:'1006',price:500,stock:48,category:'Staples & Grains'},
+  {name:'Cultured Ghee',sku:'GHEE-250',hsn:'0405',price:250,stock:32,category:'Dairy & Ghee'},
+  {name:'Assam Breakfast Tea',sku:'TEA-250',hsn:'0902',price:180,stock:24,category:'Beverages & Packaged'}
+];
+function setSampleCategories(db) {
+  for (const {sku,category} of catalog) {
+    const product = db.products.find(p => p.sku === sku);
+    if (product && product.category === 'General') product.category = category;
+  }
+  db.sampleCatalogVersion = 1;
+}
 function sample() {
   const db = {products:[],orders:[],customers:[],settlements:[],expenses:[],auditLog:[],
     nextOrderId:1001,nextSettlementId:501};
@@ -17,14 +29,8 @@ function sample() {
     if (res.status >= 400) throw Error('Sample setup: '+res.body.error);
     return res.body;
   }
-  for (const [name,sku,hsn,price,stock,category] of [
-    ['Sona Masoori Rice','RICE-5KG','1006',500,48,'Staples & Grains'],
-    ['Cultured Ghee','GHEE-250','0405',250,32,'Dairy & Ghee'],
-    ['Assam Breakfast Tea','TEA-250','0902',180,24,'Beverages & Packaged']
-  ]) {
-    const product = post('/owner/register/product',{name,sku,hsn,price,stock});
-    product.category = category;
-  }
+  for (const product of catalog) post('/owner/register/product',product);
+  setSampleCategories(db);
   const customer = post('/owner/register/customer',{name:'Mira Stores',limit:10000});
   const credit = post('/orders',{items:[{id:1,qty:2}],customerId:customer.id,paymentMode:'khata'});
   const date = day(today());
@@ -40,4 +46,4 @@ function invoice(db,id) {
   const order = db.orders.find(o => o.id === Number(id));
   return order ? render(order) : null;
 }
-module.exports = {dispatch,sample,invoice};
+module.exports = {dispatch,sample,invoice,setSampleCategories};
