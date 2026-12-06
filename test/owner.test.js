@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {answer, infer} = require('../lib/assistant');
+const {answer} = require('../lib/assistant');
 const {recordExpense} = require('../lib/owner');
 const resolveQuestion = require('../public/js/followup');
 
@@ -38,13 +38,14 @@ test('expense retries deduplicate and preserve paise and reporting date', () => 
   assert.throws(() => recordExpense(db, {...entry, amount:-1}));
   assert.throws(() => recordExpense(db, {...entry, date:'2026-02-31'}));
 });
-test('unseen owner phrasing maps to the expected report or clarification', () => {
+test('owner phrasing maps to the expected report, and chat or other topics get no figures', () => {
+  const db = fixture();
   for (const [q, intent] of [
     ['count completed orders today','sales'], ['money collected today','collections'],
     ['which invoices are unpaid','unpaid'], ['my expenses yesterday','expenses'],
-    ['customer khata balances','debtors'], ['open order #1004','invoice'],
-    ['write a poem',null], ['hello',null]
-  ]) assert.equal(infer(q), intent, q);
+    ['customer khata balances','debtors'], ['open order #7','invoice'],
+    ['write a poem','unsupported'], ['hello','help']
+  ]) assert.equal(answer(db, q, now).intent, intent, q);
 });
 
 test('forecast withholds scarce history and predicts held-out linear weekly sales', () => {

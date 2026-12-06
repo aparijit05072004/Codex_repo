@@ -1,8 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const el = (tag, text) => { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; };
-const moneyFields = new Set('subtotal total discount gst billed paid outstanding knownDue received repayments expense spent opening settled receivable'.split(' '));
-const titles = {sales:'Completed sales', collections:'Recorded collections', unpaid:'Outstanding invoices', invoice:'Invoice details', debtors:'Customer balances', expenses:'Shop expenses', forecast:'Sales forecast'};
+const moneyFields = new Set(('subtotal total discount gst billed paid outstanding knownDue received repayments expense spent opening settled receivable ' +
+  'revenue taxable unitCost cost moneyIn moneyOut net netSales costOfGoods grossProfit expenses netProfit outputGst inputGst gstPayable ' +
+  'valueAtCost valueAtPrice collected moneyOut netCash amount price profit').split(' '));
 function label(key) { return (key[0].toUpperCase() + key.slice(1)).replace(/([a-z])([A-Z])/g, '$1 $2'); }
 function display(key, value) {
   if (value == null) return '—';
@@ -58,11 +59,20 @@ async function ask(question) {
     lastReport = r;
     lastQuery = question;
     visibleRows = [];
-    reply.replaceChildren(el('h2',titles[r.intent]),el('p',r.from ? r.from+' – '+r.to+' · India time' : 'All dates'));
+    reply.replaceChildren(el('h2',r.title || r.intent));
+    if (r.say) { const say = el('p', r.say); say.className = 'say'; reply.append(say); }
+    if (r.suggestions) {
+      const chips = el('div'); chips.className = 'chips';
+      for (const s of r.suggestions) { const b = el('button', s); b.type = 'button'; b.onclick = () => ask(s); chips.append(b); }
+      reply.append(chips);
+    }
+    if (['clarify','help','unsupported'].includes(r.intent)) return;
+    if (r.from) reply.append(el('p',r.from+' – '+r.to+' · India time'));
     const cards = el('div'); cards.className = 'cards'; reply.append(cards);
     for (const [k,v] of Object.entries(r.summary)) { const c = el('div',label(k)); c.className='card'; c.append(el('strong',display(k,v))); cards.append(c); }
     if (r.note) reply.append(el('p',r.note));
-    if (r.rows.length || r.intent !== 'forecast') table(r.rows, reply, rows => { visibleRows = rows; });
+    if (r.rows.length || !['forecast','calculate'].includes(r.intent)) table(r.rows, reply, rows => { visibleRows = rows; });
+    if (r.items) { reply.append(el('h3','Items')); table(r.items,reply); }
     if (r.payments) { reply.append(el('h3','Recorded payments')); table(r.payments,reply); }
   } catch (e) { if (seq === sequence) reply.textContent = e.message; }
 }

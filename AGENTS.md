@@ -12,8 +12,13 @@ ShopLedger uses Node.js 24 (CommonJS), Express 4 and body-parser. Express serves
 - `routes/reports.js` serves dashboard metrics, period insights, the money book, GST reconciliation and cart price previews. The admin export lives in `server.js`.
 - `routes/owner.js` handles desk questions, expenses, catalog items and customer registration.
 - `routes/purchases.js` lists and records supplier purchase bills.
-- `lib/assistant.js` matches owner questions to read-only financial reports.
-- `lib/owner.js` computes reports and validates expense entries.
+- `lib/assistant.js` answers owner questions: classifies the intent, reads question details, runs a read-only report and explains it in plain words.
+- `lib/assistant-model.js` is the generated intent model. Rebuild it with `node tools/assistant/train.js`; never edit it by hand.
+- `lib/classifier.js` scores a question against the intent model.
+- `lib/understand.js` reads periods, payment modes, products, customers, expense categories and invoice numbers from questions.
+- `lib/calculate.js` works out GST, discounts, margins and simple sums from words without evaluating code.
+- `tools/assistant/` holds the training templates, the CLINC150 subset builder, evaluation questions, training and evaluation. `node tools/assistant/evaluate.js` reports held-out accuracy.
+- `lib/owner.js` computes the assistant's reports from a resolved context and validates expense entries.
 - `lib/money.js` parses form amounts into integer paise.
 - `lib/insights.js` computes period sales, collections, spending, profit, GST, daily trends, top products and stock alerts.
 - `lib/purchases.js` records supplier bills, adds stock and keeps a weighted average cost.

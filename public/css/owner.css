@@ -12,3 +12,4 @@ aside form>button{margin-top:18px}.cards{display:flex;flex-wrap:wrap;gap:8px}.ca
 .scroll{overflow-x:auto}table{border-collapse:collapse;font-size:.9rem;width:100%}td,th{padding:8px 10px;text-align:left;border-bottom:1px solid #dde5dc;white-space:nowrap}th{color:#456658}
 a{color:#145f46}.pages{display:flex;align-items:center;gap:10px;margin-top:12px}p{overflow-wrap:anywhere}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.wrap{padding:0 14px}.paper{padding:16px}}
+.say{font-size:1.08rem;line-height:1.5;margin:4px 0 12px;padding:10px 14px;border-left:4px solid #2f7a5c;background:#f6faf7;border-radius:4px}
