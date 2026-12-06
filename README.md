@@ -27,6 +27,8 @@ See [Render Blueprint settings](https://render.com/docs/blueprint-spec) and [per
 
 ## Data and evaluation
 
+The [owner assistant evaluation](docs/assistant-evaluation.md) reports how often shopkeeper questions produce the expected ledger totals, records, payment details or clarification. Reproduce the validation run with `node tools/evaluate-assistant.js validate` and the held-out run with `node tools/evaluate-assistant.js test`.
+
 Try `forecast SKU` with an exact catalog SKU or product name. Forecasts estimate units sold over the coming seven days using the shop's completed orders. A per-item linear model is fitted on earlier weeks, its lookback is selected on four validation weeks, and the latest four complete weeks are reserved for comparison with last week's units. The desk withholds forecasts on sparse history or when the model fails to beat the baseline. Order reports and forecasts are independent.
 
 The [real transaction benchmark](docs/retail-benchmark.md) documents dataset attribution, filtering, train/validation/test periods and measured errors. Training data is kept separate from operational shop records. Run the application's in-memory ledger and HTTP integration tests with `node --test`.
