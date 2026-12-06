@@ -1,7 +1,7 @@
 module.exports = {
   port: process.env.PORT || 3000,
 
-  // used by /api/admin/export and /api/admin/reset
+  // Required in the X-Export-Key header by /api/admin/export
   adminKey: process.env.SHOPLEDGER_EXPORT_KEY || null,
 
   shop: {
@@ -38,7 +38,6 @@ module.exports = {
   },
 
   // Coupon definitions; validation and discount rules live in lib/coupons.js
-  // Kept here for backward compatibility with older scripts
   coupons: {
     SAVE10: {
       type: 'percent',

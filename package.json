@@ -1,7 +1,7 @@
 {
   "name": "shopledger",
   "version": "0.8.4",
-  "description": "Internal wholesale & retail billing, inventory, and khata ledger for Corner Shop",
+  "description": "Full-stack shop ledger: billing, GST invoices, inventory, khata credit, expenses and an AI owner assistant",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

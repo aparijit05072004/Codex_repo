@@ -20,6 +20,7 @@ test('Pages bills and assistant run against the same fictional ledger without an
   assert.equal(ask('Sales today').summary.billed,805 + placed.body.total);
   const bill = desk.invoice(db, placed.body.id);
   assert.ok(bill.includes('INV-' + placed.body.id));
-  assert.equal(request('GET','/admin/export').status,403);
+  // The logical backup is server-only; the browser demo has no export route
+  assert.equal(request('GET','/admin/export').status,404);
   assert.equal(request('GET','/missing').status,404);
 });

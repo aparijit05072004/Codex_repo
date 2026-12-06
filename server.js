@@ -12,6 +12,8 @@ var orderRoutes = require('./routes/orders');
 var customerRoutes = require('./routes/customers');
 var reportRoutes = require('./routes/reports');
 
+var sameSecret = require('./lib/access').sameSecret;
+
 var app = express();
 app.disable('x-powered-by');
 app.get('/healthz', function (_req,res) { res.json({ok:true}); });
@@ -24,6 +26,12 @@ app.use('/api', orderRoutes);
 app.use('/api', customerRoutes);
 app.use('/api', reportRoutes);
 app.use('/api', require('./routes/owner'));
+
+// Server-only logical backup; the key must match SHOPLEDGER_EXPORT_KEY
+app.get('/api/admin/export', function (req, res) {
+  if (!config.adminKey || !sameSecret(req.get('X-Export-Key'), config.adminKey)) return res.sendStatus(403);
+  res.json(store.read());
+});
 
 // Printable HTML invoice view for the accountant
 app.get('/orders/:id/invoice', function (req, res) {
