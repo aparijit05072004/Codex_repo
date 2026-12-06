@@ -2,8 +2,15 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {answer, infer} = require('../lib/assistant');
 const {recordExpense} = require('../lib/owner');
+const resolveQuestion = require('../public/js/followup');
 
 const now = '06/12/2026';
+test('follow-ups retain payment and category filters and refer to the visible invoice page', () => {
+  assert.equal(resolveQuestion('what about yesterday?', {intent:'collections'}, 'UPI collections today', []), 'UPI collections yesterday');
+  assert.equal(resolveQuestion('today', {intent:'expenses'}, 'Rent expenses 2026-12-05', []), 'Rent expenses today');
+  assert.equal(resolveQuestion('open the second invoice', {intent:'sales'}, 'Sales all time', [{invoice:1021},{invoice:1022}]), 'invoice #1022');
+  assert.throws(() => resolveQuestion('open the third invoice', null, '', []), /Choose an invoice/);
+});
 function fixture() {
   return {
     orders: [
@@ -38,4 +45,22 @@ test('unseen owner phrasing maps to the expected report or clarification', () =>
     ['customer khata balances','debtors'], ['open order #1004','invoice'],
     ['write a poem',null], ['hello',null]
   ]) assert.equal(infer(q), intent, q);
+});
+
+test('forecast withholds scarce history and predicts held-out linear weekly sales', () => {
+  const db = {orders:[], products:[{id:1,sku:'GRAIN',name:'Rice'}]};
+  assert.match(answer(db,'forecast GRAIN',now).note,/needs 26 weeks/);
+  const end = Date.parse('2026-12-06');
+  for (let i=0; i<26; i++) {
+    db.orders.push({status:'completed',date:new Date(end-(26-i)*7*86400000).toISOString().slice(0,10),items:[{id:1,qty:5+i}]});
+  }
+  const result = answer(db,'forecast GRAIN next week',now);
+  assert.equal(result.summary.estimatedUnits,31);
+  assert.equal(result.rows[0].testErrorUnits,0);
+  assert.equal(result.rows[0].baselineErrorUnits,1);
+  // Flat weekly sales let the baseline predict perfectly. A tied model must abstain.
+  for (const order of db.orders) order.items[0].qty = 8;
+  const tied = answer(db,'forecast Rice',now);
+  assert.deepEqual(tied.summary,{});
+  assert.match(tied.note,/withheld/);
 });

@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const el = (tag, text) => { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; };
 const moneyFields = new Set('subtotal total discount gst billed paid outstanding knownDue received repayments expense spent opening settled receivable'.split(' '));
-const titles = {sales:'Completed sales', collections:'Recorded collections', unpaid:'Outstanding invoices', invoice:'Invoice details', debtors:'Customer balances', expenses:'Shop expenses'};
+const titles = {sales:'Completed sales', collections:'Recorded collections', unpaid:'Outstanding invoices', invoice:'Invoice details', debtors:'Customer balances', expenses:'Shop expenses', forecast:'Sales forecast'};
 function label(key) { return (key[0].toUpperCase() + key.slice(1)).replace(/([a-z])([A-Z])/g, '$1 $2'); }
 function display(key, value) {
   if (value == null) return '—';
@@ -14,12 +14,13 @@ async function post(path, body) {
   if (!res.ok) throw Error(data.error || 'Could not complete request');
   return data;
 }
-function table(rows, target) {
+function table(rows, target, onPage) {
   if (!rows.length) { target.append(el('p', 'No matching records.')); return; }
   let page = 0;
   const area = el('div'), scroll = el('div'), grid = el('table'), pages = el('div');
   scroll.className = 'scroll'; pages.className = 'pages'; scroll.append(grid); area.append(scroll,pages); target.append(area);
   function paint() {
+    if (onPage) onPage(rows.slice(page*20, page*20+20));
     grid.replaceChildren(); pages.replaceChildren();
     const keys = Object.keys(rows[0]), header = grid.createTHead().insertRow();
     keys.forEach(k => header.append(el('th',label(k))));
@@ -44,17 +45,24 @@ function table(rows, target) {
   paint();
 }
 let sequence = 0;
+let lastReport;
+let lastQuery = '';
+let visibleRows = [];
 async function ask(question) {
   const seq = ++sequence, reply = $('reply'); $('question').value = question;
   reply.textContent = 'Reading ledger…';
   try {
+    question = resolveOwnerQuestion(question,lastReport,lastQuery,visibleRows);
     const r = await post('ask',{question});
     if (seq !== sequence) return;
+    lastReport = r;
+    lastQuery = question;
+    visibleRows = [];
     reply.replaceChildren(el('h2',titles[r.intent]),el('p',r.from ? r.from+' – '+r.to+' · India time' : 'All dates'));
     const cards = el('div'); cards.className = 'cards'; reply.append(cards);
     for (const [k,v] of Object.entries(r.summary)) { const c = el('div',label(k)); c.className='card'; c.append(el('strong',display(k,v))); cards.append(c); }
     if (r.note) reply.append(el('p',r.note));
-    table(r.rows, reply);
+    if (r.rows.length || r.intent !== 'forecast') table(r.rows, reply, rows => { visibleRows = rows; });
     if (r.payments) { reply.append(el('h3','Recorded payments')); table(r.payments,reply); }
   } catch (e) { if (seq === sequence) reply.textContent = e.message; }
 }
