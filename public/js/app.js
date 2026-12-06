@@ -44,7 +44,7 @@ function fmtMoney(n) {
 }
 
 function loadDashboardSummary() {
-  get('/api/reports/dashboard', function (data) {
+  get('api/reports/dashboard', function (data) {
     if (!data || !data.summary) return;
     var s = data.summary;
 
@@ -201,7 +201,7 @@ function updateCartPreview() {
   listEl.className = '';
   listEl.innerHTML = miniHtml;
 
-  post('/api/pricing/preview', { items: items, coupon: couponCode }, function (status, res) {
+  post('api/pricing/preview', { items: items, coupon: couponCode }, function (status, res) {
     if (!res || !res.totals) return;
     var t = res.totals;
     document.getElementById('preview-subtotal').textContent = fmtMoney(t.subtotal);
@@ -224,7 +224,7 @@ function updateCartPreview() {
 }
 
 function loadProducts() {
-  get('/api/products', function (data) {
+  get('api/products', function (data) {
     if (!data) return;
     allProducts = data;
     renderCatalogTable();
@@ -233,7 +233,7 @@ function loadProducts() {
 }
 
 function loadCustomersDropdown() {
-  get('/api/customers', function (data) {
+  get('api/customers', function (data) {
     if (!data || !data.customers) return;
     customersList = data.customers;
 
@@ -274,7 +274,7 @@ function loadOrders() {
     '&from=' + encodeURIComponent(from) +
     '&to=' + encodeURIComponent(to);
 
-  get('/api/orders' + qs, function (data) {
+  get('api/orders' + qs, function (data) {
     if (!data) return;
     var html = '';
     for (var i = 0; i < data.length; i++) {
@@ -301,7 +301,7 @@ function loadOrders() {
         '<td class="r"><strong>' + fmtMoney(o.total) + '</strong></td>' +
         '<td><span class="status-pill ' + htmlText(st) + '">' + htmlText(st) + '</span></td>' +
         '<td class="r" style="white-space:nowrap">' +
-        '<a class="btn-link" href="/orders/' + o.id + '/invoice" target="_blank">Invoice &nearr;</a>' +
+        '<a class="btn-link" href="orders/' + o.id + '/invoice" target="_blank">Invoice &nearr;</a>' +
         cancelBtn +
         '</td>' +
         '</tr>';
@@ -317,7 +317,7 @@ function loadOrders() {
 
 window.cancelOrder = function (orderId) {
   var msgEl = document.getElementById('orders-action-msg');
-  post('/api/orders/' + orderId + '/cancel', { reason: 'Cancelled from Order Register' }, function (status, res) {
+  post('api/orders/' + orderId + '/cancel', { reason: 'Cancelled from Order Register' }, function (status, res) {
     if (status === 200) {
       msgEl.className = 'ok';
       msgEl.textContent = 'Order #' + orderId + ' has been marked as cancelled and inventory release was triggered.';
@@ -399,7 +399,7 @@ function renderInventoryAuditTable() {
 }
 
 function loadGstReconciliation() {
-  get('/api/reports/gst-reconciliation', function (data) {
+  get('api/reports/gst-reconciliation', function (data) {
     if (!data || !data.rows) return;
     var pill = document.getElementById('recon-summary-pill');
     if (data.mismatchCount > 0) {
@@ -421,7 +421,7 @@ function loadGstReconciliation() {
       var deltaStyle = r.matched ? 'color:#15803d' : 'color:#b91c1c;font-weight:700';
 
       html += '<tr>' +
-        '<td><a class="btn-link" href="/orders/' + r.orderId + '/invoice" target="_blank">#' + r.orderId + ' &nearr;</a></td>' +
+        '<td><a class="btn-link" href="orders/' + r.orderId + '/invoice" target="_blank">#' + r.orderId + ' &nearr;</a></td>' +
         '<td>' + htmlText(r.date) + '</td>' +
         '<td>' + htmlText(r.customer) + '</td>' +
         '<td>' + (r.coupon ? '<span class="gst-badge">' + htmlText(r.coupon) + '</span>' : '-') + '</td>' +
@@ -540,12 +540,12 @@ document.getElementById('place').onclick = function () {
     coupon: document.getElementById('coupon').value
   };
 
-  post('/api/orders', payload, function (status, res) {
+  post('api/orders', payload, function (status, res) {
     if (status === 201) {
       cartQuantities = {};
       msg.className = 'ok';
       msg.innerHTML = '<strong>Order #' + res.id + ' placed!</strong> Ledger Total: ' + fmtMoney(res.total) +
-        ' &middot; <a href="/orders/' + res.id + '/invoice" target="_blank">Open GST Invoice &nearr;</a>';
+        ' &middot; <a href="orders/' + res.id + '/invoice" target="_blank">Open GST Invoice &nearr;</a>';
       loadProducts();
       updateCartPreview();
       loadDashboardSummary();
@@ -576,7 +576,7 @@ document.getElementById('btn-record-settlement').onclick = function () {
   var note = document.getElementById('settle-note').value;
   var khataMsg = document.getElementById('khata-msg');
 
-  post('/api/customers/' + custId + '/settle', {
+  post('api/customers/' + custId + '/settle', {
     amount: amount,
     orderId: document.getElementById('settle-invoice').value || null,
     mode: mode,

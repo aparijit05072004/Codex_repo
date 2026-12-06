@@ -8,6 +8,10 @@ Use Node 24 LTS (including its built-in SQLite module). Run `npm ci`, `npm test`
 
 ## Deploy a single shop
 
+The [public sample shop](https://aparijit05072004.github.io/Codex_repo/) runs the billing UI and owner assistant on fictional records in each visitor's browser. Its service worker executes the shop's report and order handlers and keeps demo changes in IndexedDB. A fresh browser starts with two completed sales today and a partially paid credit invoice from yesterday. Use the Node deployment below for shared operational records.
+
+GitHub Pages uses the GitHub Actions publishing source. Pushes to `main` run the tests and publish only the static demo build. To preview locally, run `node tools/pages/build.js` with an empty output directory as its optional argument, and serve that directory on localhost. The sample requires HTTPS or localhost.
+
 The included [Render Blueprint](render.yaml) builds, tests and serves the existing Express application. Connect your GitHub fork to Render, create a Blueprint from `main`, review the paid service and disk, and enter an `OWNER_PASSWORD` of at least 16 characters in the provider's secret settings. Use the HTTPS URL issued by the provider and sign in as `owner`. This is a private single-owner desk. Everyone with this credential can operate the entire shop.
 
 The same app works on another Node 24 host with HTTPS termination and a persistent volume. Set `NODE_ENV=production`, `SHOPLEDGER_SQLITE=/var/data/shopledger.sqlite`, and `OWNER_PASSWORD`. Optional settings are `OWNER_USER`, `PORT`, and a separate `SHOPLEDGER_EXPORT_KEY` for JSON exports. Keep one application instance per shop and use a separate disk and credentials for each deployment. Protect with provider-side request throttling.

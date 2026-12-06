@@ -9,7 +9,7 @@ function display(key, value) {
   return moneyFields.has(key) ? Number(value).toLocaleString('en-IN',{style:'currency',currency:'INR'}) : String(value);
 }
 async function post(path, body) {
-  const res = await fetch('/api/owner/' + path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const res = await fetch('api/owner/' + path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
   const data = await res.json();
   if (!res.ok) throw Error(data.error || 'Could not complete request');
   return data;
@@ -30,7 +30,7 @@ function table(rows, target, onPage) {
       keys.forEach(k => {
         const cell = tr.insertCell();
         if (k === 'invoice' && row[k]) {
-          const link = el('a','#'+row[k]); link.href = '/orders/'+encodeURIComponent(row[k])+'/invoice'; link.target = '_blank'; link.rel = 'noopener'; cell.append(link);
+          const link = el('a','#'+row[k]); link.href = 'orders/'+encodeURIComponent(row[k])+'/invoice'; link.target = '_blank'; link.rel = 'noopener'; cell.append(link);
         } else cell.textContent = display(k,row[k]);
       });
     }
