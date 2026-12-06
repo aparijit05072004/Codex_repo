@@ -10,6 +10,7 @@
       "unit": "bag",
       "hsn": "1006",
       "price": 640,
+      "cost": 548,
       "stock": 18,
       "reserved": 2,
       "reorderLevel": 10
@@ -22,6 +23,7 @@
       "unit": "pkt",
       "hsn": "0713",
       "price": 165,
+      "cost": 142,
       "stock": 28,
       "reserved": 0,
       "reorderLevel": 15
@@ -34,6 +36,7 @@
       "unit": "pkt",
       "hsn": "1104",
       "price": 48,
+      "cost": 40,
       "stock": 35,
       "reserved": 0,
       "reorderLevel": 20
@@ -46,6 +49,7 @@
       "unit": "btl",
       "hsn": "1512",
       "price": 190,
+      "cost": 166,
       "stock": 22,
       "reserved": 4,
       "reorderLevel": 12
@@ -58,6 +62,7 @@
       "unit": "jar",
       "hsn": "1508",
       "price": 1120,
+      "cost": 985,
       "stock": 9,
       "reserved": 1,
       "reorderLevel": 8
@@ -70,6 +75,7 @@
       "unit": "jar",
       "hsn": "0405",
       "price": 450,
+      "cost": 382,
       "stock": 1,
       "reserved": 0,
       "reorderLevel": 5
@@ -82,6 +88,7 @@
       "unit": "box",
       "hsn": "0405",
       "price": 260,
+      "cost": 228,
       "stock": 24,
       "reserved": 0,
       "reorderLevel": 10
@@ -94,6 +101,7 @@
       "unit": "pkt",
       "hsn": "0902",
       "price": 140,
+      "cost": 112,
       "stock": 42,
       "reserved": 0,
       "reorderLevel": 15
@@ -106,6 +114,7 @@
       "unit": "pkt",
       "hsn": "0901",
       "price": 310,
+      "cost": 254,
       "stock": 15,
       "reserved": 0,
       "reorderLevel": 8
@@ -118,6 +127,7 @@
       "unit": "block",
       "hsn": "1701",
       "price": 85,
+      "cost": 70,
       "stock": 0,
       "reserved": 0,
       "reorderLevel": 15
@@ -130,6 +140,7 @@
       "unit": "pkt",
       "hsn": "0904",
       "price": 220,
+      "cost": 176,
       "stock": 4,
       "reserved": 3,
       "reorderLevel": 10
@@ -142,6 +153,7 @@
       "unit": "btl",
       "hsn": "2106",
       "price": 180,
+      "cost": 141,
       "stock": 14,
       "reserved": 0,
       "reorderLevel": 6

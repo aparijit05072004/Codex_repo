@@ -36,7 +36,7 @@ test('authenticated shop runs from setup through a credit sale, payment, invoice
   assert.equal((await fetch(base+'/healthz')).status,200);
   assert.equal((await fetch(base+'/api/orders')).status,401);
   assert.equal((await fetch(base+'/owner.html',{headers})).status,200);
-  const p = await post('owner/register/product',{name:'Rice',price:'500',sku:'RICE',stock:10,hsn:'1006'},201);
+  const p = await post('owner/register/product',{name:'Rice',price:'500',cost:'420',sku:'RICE',stock:10,hsn:'1006'},201);
   const c = await post('owner/register/customer',{name:'Test account',limit:5000},201);
   const o = await post('orders',{items:[{id:p.id,qty:2}],paymentMode:'khata',customerId:c.id,coupon:'SAVE10'},201);
   assert.equal(o.total,945);
@@ -46,6 +46,13 @@ test('authenticated shop runs from setup through a credit sale, payment, invoice
   assert.equal((await post('owner/ask',{question:'How many orders did we complete today?'},200)).summary.orders,1);
   assert.equal((await post('owner/ask',{question:'Collections today'},200)).summary.received,400);
   assert.equal((await post('owner/ask',{question:'Expenses 2026-12-06'},200)).summary.spent,83.50);
+  const today = o.date.replace(/^(\d\d)\/(\d\d)\/(\d{4})$/,'$3-$2-$1');
+  await post('purchases',{date:today,supplier:'Shree Traders',mode:'bank',items:[{productId:p.id,qty:5,unitCost:'400'}],requestId:randomUUID()},201);
+  const view = await (await fetch(base+'/api/insights?from='+today+'&to='+today,{headers})).json();
+  assert.equal(view.summary.billed,945);
+  assert.equal(view.summary.grossProfit,900-840);
+  assert.equal(view.summary.purchases,2100);
+  assert.equal(view.stock.lowStock.length,0);
   const detail = await post('owner/ask',{question:'invoice #'+o.id},200);
   assert.equal(detail.payments[0].received,400);
   const html = await (await fetch(base+'/orders/'+o.id+'/invoice',{headers})).text();

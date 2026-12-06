@@ -9,11 +9,14 @@ ShopLedger uses Node.js 24 (CommonJS), Express 4 and body-parser. Express serves
 - `routes/customers.js` lists Khata accounts and recent settlements, and records repayments.
 - `routes/orders.js` handles order placement, lookup, filtering and cancellation.
 - `routes/products.js` serves the product catalog with stock and GST details, and lists active coupons.
-- `routes/reports.js` serves dashboard metrics, GST reconciliation, cart price previews and the admin export.
+- `routes/reports.js` serves dashboard metrics, period insights, the money book, GST reconciliation and cart price previews. The admin export lives in `server.js`.
 - `routes/owner.js` handles desk questions, expenses, catalog items and customer registration.
+- `routes/purchases.js` lists and records supplier purchase bills.
 - `lib/assistant.js` matches owner questions to read-only financial reports.
 - `lib/owner.js` computes reports and validates expense entries.
 - `lib/money.js` parses form amounts into integer paise.
+- `lib/insights.js` computes period sales, collections, spending, profit, GST, daily trends, top products and stock alerts.
+- `lib/purchases.js` records supplier bills, adds stock and keeps a weighted average cost.
 - `lib/sqlite-store.js` stores shop revisions and checks concurrent writes.
 - `lib/access.js` protects the hosted shop and checks production configuration.
 - `lib/register.js` creates catalog items and Khata accounts.

@@ -26,6 +26,7 @@ app.use('/api', orderRoutes);
 app.use('/api', customerRoutes);
 app.use('/api', reportRoutes);
 app.use('/api', require('./routes/owner'));
+app.use('/api', require('./routes/purchases'));
 
 // Server-only logical backup; the key must match SHOPLEDGER_EXPORT_KEY
 app.get('/api/admin/export', function (req, res) {

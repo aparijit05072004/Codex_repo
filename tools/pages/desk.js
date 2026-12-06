@@ -8,11 +8,12 @@ require('../../routes/orders');
 require('../../routes/owner');
 require('../../routes/products');
 require('../../routes/reports');
+require('../../routes/purchases');
 
 const catalog = [
-  {name:'Sona Masoori Rice',sku:'RICE-5KG',hsn:'1006',price:500,stock:48,category:'Staples & Grains'},
-  {name:'Cultured Ghee',sku:'GHEE-250',hsn:'0405',price:250,stock:32,category:'Dairy & Ghee'},
-  {name:'Assam Breakfast Tea',sku:'TEA-250',hsn:'0902',price:180,stock:24,category:'Beverages & Packaged'}
+  {name:'Sona Masoori Rice',sku:'RICE-5KG',hsn:'1006',price:500,cost:430,stock:48,category:'Staples & Grains'},
+  {name:'Cultured Ghee',sku:'GHEE-250',hsn:'0405',price:250,cost:205,stock:32,category:'Dairy & Ghee'},
+  {name:'Assam Breakfast Tea',sku:'TEA-250',hsn:'0902',price:180,cost:140,stock:24,category:'Beverages & Packaged'}
 ];
 function setSampleCategories(db) {
   for (const {sku,category} of catalog) {
@@ -39,6 +40,7 @@ function sample() {
   post('/orders',{items:[{id:1,qty:1}],paymentMode:'cash'});
   post('/orders',{items:[{id:2,qty:1}],paymentMode:'upi',customer:'Walk-in'});
   post('/customers/'+customer.id+'/settle',{amount:400,mode:'upi',orderId:credit.id});
+  post('/purchases',{date,supplier:'Shree Wholesale Traders',mode:'bank',items:[{productId:3,qty:12,unitCost:140}],requestId:'sample-tea-restock'});
   post('/owner/expenses',{date,category:'Supplies',description:'Paper bags',amount:83.25,requestId:'sample-bags'});
   return db;
 }

@@ -45,14 +45,17 @@ router.post('/orders', function (req, res) {
     if (!q || q < 1) q = 1;
 
     // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
-    items.push({
+    var line = {
       id: p.id,
       sku: p.sku,
       name: p.name,
       hsn: p.hsn,
       price: p.price,
       qty: q
-    });
+    };
+    // Snapshot the unit cost so profit on this bill stays fixed when costs change later
+    if (typeof p.cost === 'number') line.cost = p.cost;
+    items.push(line);
   }
 
   var stock = inventory.check(db.products, items);
